@@ -191,6 +191,7 @@ exports.handler = async (event) => {
         'lsegworkspace': 'http://meet.google.com/dbx-urgy-gki',
         'live': 'https://script.google.com/a/macros/uitm.edu.my/s/AKfycbzvjyLSBRFDTSvnFL_OY-06AGh3XFjoZ7-5DJTXJrlTPaO-G731aDjZfJM5nNiH9m_ISw/exec',
         'jementah': 'https://segamat.com.my/sejarah-jementah/?fbclid=IwY2xjawV0cJVleHRuA2FlbQIxMABwZG9mAWJyaWQRMXQxT012NUlXSERhR01WcktzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfBE-N8S5moCghxO5tqfdjvjuREBNMN_Ey1-I1r84Z2-QavQykB1IhKp_MeSM_aem_M8pRm71UI5D7fvZzvhYlLg',
+        'jadual': 'https://script.google.com/a/macros/uitm.edu.my/s/AKfycbxkLLf-o-CzVw5LtakHr4D1zKG2BMx3efLKhalbQ2OhwPYbpQlQ2pMKf0_-R1s_T15E/exec',
     };
 
     const pathParts = event.path.split('/');
