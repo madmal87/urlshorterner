@@ -193,6 +193,7 @@ exports.handler = async (event) => {
         'jementah': 'https://segamat.com.my/sejarah-jementah/?fbclid=IwY2xjawV0cJVleHRuA2FlbQIxMABwZG9mAWJyaWQRMXQxT012NUlXSERhR01WcktzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfBE-N8S5moCghxO5tqfdjvjuREBNMN_Ey1-I1r84Z2-QavQykB1IhKp_MeSM_aem_M8pRm71UI5D7fvZzvhYlLg',
         'jadual': 'https://script.google.com/a/macros/uitm.edu.my/s/AKfycbxkLLf-o-CzVw5LtakHr4D1zKG2BMx3efLKhalbQ2OhwPYbpQlQ2pMKf0_-R1s_T15E/exec',
         'mindarektor41': 'https://library.uitm.edu.my/publication/minda-rektor-johor/profesor-madya-dr-saunah-binti-zainon',
+        'pautanptdi': 'https://drive.google.com/file/d/1mzAgzde6qym8whug64xZWL8Ltrk3v_O3/view?usp=sharing',
     };
 
     const pathParts = event.path.split('/');
