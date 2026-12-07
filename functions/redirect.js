@@ -202,6 +202,40 @@ exports.handler = async (event) => {
     const longUrl = urlMap[shortLinkId];
 
     if (longUrl) {
+        if (shortLinkId === 'denda') {
+            const iframePage = `
+            <!DOCTYPE html>
+            <html lang="ms">
+            <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+                <title>Dashboard Pemantauan Overdue Loans — PTDI Johor</title>
+                <script async src="https://www.googletagmanager.com/gtag/js?id=G-F2S40LE8QT"></script>
+                <script>
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag(){dataLayer.push(arguments);}
+                    gtag('js', new Date());
+                    gtag('config', 'G-F2S40LE8QT');
+                    gtag('event', 'page_view', {
+                        'page_path': '/${shortLinkId}',
+                        'page_title': 'Dashboard Denda PTDI',
+                        'link_destination': '${longUrl}'
+                    });
+                </script>
+                <style>
+                    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f1f5f9; }
+                    iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+                </style>
+            </head>
+            <body>
+                <iframe src="${longUrl}" allow="clipboard-write" allowfullscreen></iframe>
+            </body>
+            </html>
+            `;
+
+            return { statusCode: 200, headers: { 'Content-Type': 'text/html' }, body: iframePage };
+        }
+
         const trackingScript = `
         <!DOCTYPE html>
         <html>
