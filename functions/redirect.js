@@ -194,6 +194,7 @@ exports.handler = async (event) => {
         'jadual': 'https://script.google.com/a/macros/uitm.edu.my/s/AKfycbxkLLf-o-CzVw5LtakHr4D1zKG2BMx3efLKhalbQ2OhwPYbpQlQ2pMKf0_-R1s_T15E/exec',
         'mindarektor41': 'https://library.uitm.edu.my/publication/minda-rektor-johor/profesor-madya-dr-saunah-binti-zainon',
         'pautanptdi': 'https://drive.google.com/file/d/1mzAgzde6qym8whug64xZWL8Ltrk3v_O3/view?usp=sharing',
+        'denda': 'https://script.google.com/macros/s/AKfycbwvJl3YvbY9QK_HZZFVk5kZuaqBA3FdOxJEkybC9UdYUYCslWPdiGOAoLkewSPgIk2m/exec',
     };
 
     const pathParts = event.path.split('/');
