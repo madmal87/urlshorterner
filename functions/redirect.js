@@ -203,12 +203,12 @@ exports.handler = async (event) => {
 
     if (longUrl) {
         if (shortLinkId === 'denda') {
-            const iframePage = `
+            const dashboardHtml = `
             <!DOCTYPE html>
             <html lang="ms">
             <head>
                 <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
                 <title>Dashboard Pemantauan Overdue Loans — PTDI Johor</title>
                 <script async src="https://www.googletagmanager.com/gtag/js?id=G-F2S40LE8QT"></script>
                 <script>
@@ -223,18 +223,250 @@ exports.handler = async (event) => {
                     });
                 </script>
                 <style>
-                    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f1f5f9; }
-                    iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+                    body{font-family:"Segoe UI",Arial,sans-serif;background:#f1f5f9;color:#1e293b;margin:0;padding:14px;}
+                    .container{max-width:1280px;margin:auto;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.06);padding:18px;}
+                    .topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+                    .topbar h1{font-size:18px;margin:0;color:#1e3a8a;}
+                    .topbar p{margin:4px 0 0;font-size:12px;color:#64748b;}
+                    .btn-print{background:#1e3a8a;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;}
+                    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px;}
+                    .stat-card{background:#f8fafc;border:1px solid #e2e8f0;border-left:5px solid #1e3a8a;border-radius:8px;padding:12px 14px;}
+                    .stat-card.green{border-left-color:#16a34a;} .stat-card.amber{border-left-color:#d97706;}
+                    .stat-card .lbl{font-size:11px;font-weight:bold;color:#64748b;text-transform:uppercase;}
+                    .stat-card .val{font-size:20px;font-weight:800;color:#0f172a;margin:4px 0;}
+                    .stat-card .sub{font-size:11px;color:#475569;}
+                    .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;background:#f8fafc;padding:10px;border-radius:8px;}
+                    .filters select, .filters input{padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;}
+                    .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+                    .tab-btn{padding:8px 12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;}
+                    .tab-btn.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a;}
+                    .table-wrap{overflow-x:auto;}
+                    table{width:100%;border-collapse:collapse;font-size:12px;}
+                    th{background:#1e3a8a;color:#fff;padding:9px 8px;text-align:left;border:1px solid #1e3a8a;}
+                    td{padding:8px;border:1px solid #e2e8f0;vertical-align:top;}
+                    tr:nth-child(even){background:#f8fafc;}
+                    .badge{padding:3px 8px;border-radius:12px;font-size:11px;font-weight:bold;display:inline-block;}
+                    .b-done{background:#dcfce7;color:#166534;} .b-wait{background:#fef3c7;color:#92400e;}
+                    .b-late{background:#fee2e2;color:#991b1b;} .b-today{background:#ffedd5;color:#9a3412;}
+                    .b-staf{background:#e2e8f0;color:#334155;font-size:10px;padding:1px 5px;border-radius:4px;}
+                    .aksi-btn{display:inline-block;padding:6px 10px;border-radius:5px;color:#fff;text-decoration:none;font-weight:bold;font-size:11px;margin:2px;border:none;cursor:pointer;}
+                    .btn-wa{background:#25D366;} .btn-em{background:#0284c7;} .btn-note{background:#475569;}
+                    .loader{text-align:center;padding:36px;color:#475569;font-weight:bold;}
+                    @media print { .no-print{display:none !important;} body{background:#fff;padding:0;} .container{box-shadow:none;} }
                 </style>
             </head>
             <body>
-                <iframe src="${longUrl}" allow="clipboard-write" allowfullscreen></iframe>
+                <div class="container">
+                    <div class="topbar no-print">
+                        <div>
+                            <h1>&#127963; Dashboard Pemantauan & Rekod Tindakan PTDI Johor</h1>
+                            <p id="syncLabel">Memuatkan data terkini dari pelayan PTDI...</p>
+                        </div>
+                        <button class="btn-print" onclick="window.print()">&#128424; Cetak Laporan</button>
+                    </div>
+                    <div class="stats-grid" id="statsArea"></div>
+                    <div class="filters no-print">
+                        <strong>Penapis:</strong>
+                        <select id="filterKampus" onchange="renderTables()">
+                            <option value="ALL">Semua Kampus (Segamat & Pasir Gudang)</option>
+                            <option value="SEGAMAT">Kampus Segamat Sahaja</option>
+                            <option value="PASIR GUDANG">Kampus Pasir Gudang Sahaja</option>
+                        </select>
+                        <select id="filterStatus" onchange="renderTables()">
+                            <option value="ALL">Semua Status Tindakan</option>
+                            <option value="DONE">Sudah Dihubungi Sahaja</option>
+                            <option value="WAIT">Belum Ada Tindakan Sahaja</option>
+                        </select>
+                        <input type="text" id="searchBox" placeholder="Cari Nama / ID / No. Perolehan..." onkeyup="renderTables()" style="min-width:190px;">
+                    </div>
+                    <div class="tabs no-print">
+                        <button class="tab-btn active" id="btnTabActive" onclick="switchTab('active')">&#128203; Senarai Pemantauan Aktif</button>
+                        <button class="tab-btn" id="btnTabLog" onclick="switchTab('log')">&#9989; Log Sejarah Tindakan Pegawai</button>
+                    </div>
+                    <div id="loadingBox" class="loader">&#9203; Sedang menyegerakkan rekod Overdue Loans...</div>
+                    <div id="panelActive" class="table-wrap" style="display:none;">
+                        <table><thead><tr>
+                            <th style="width:35px;text-align:center;">Bil</th>
+                            <th>Maklumat Peminjam</th>
+                            <th>Judul Buku & No. Perolehan</th>
+                            <th style="text-align:center;">Tamat / Lewat</th>
+                            <th style="text-align:right;">Denda</th>
+                            <th>Status Tindakan Pegawai</th>
+                            <th class="no-print" style="width:155px;text-align:center;">Tindakan</th>
+                        </tr></thead><tbody id="tbodyActive"></tbody></table>
+                    </div>
+                    <div id="panelLog" class="table-wrap" style="display:none;">
+                        <table><thead><tr>
+                            <th style="width:35px;text-align:center;">Bil</th>
+                            <th>Tarikh & Masa</th>
+                            <th>Pegawai Bertugas</th>
+                            <th>Kaedah</th>
+                            <th>Peminjam & ID</th>
+                            <th>Judul Buku & No. Perolehan</th>
+                            <th>Catatan Susulan</th>
+                        </tr></thead><tbody id="tbodyLog"></tbody></table>
+                    </div>
+                </div>
+                <script>
+                    const API_URL = "${longUrl}";
+                    let ACTIVE_DATA = [];
+                    let LOG_DATA = [];
+
+                    function switchTab(t) {
+                        document.getElementById("panelActive").style.display = (t === "active") ? "block" : "none";
+                        document.getElementById("panelLog").style.display = (t === "log") ? "block" : "none";
+                        document.getElementById("btnTabActive").className = "tab-btn" + (t === "active" ? " active" : "");
+                        document.getElementById("btnTabLog").className = "tab-btn" + (t === "log") ? " active" : "";
+                    }
+
+                    function getOfficerByCampus(kampus) {
+                        return (kampus || "").toUpperCase().indexOf("PASIR GUDANG") !== -1 ? "Malek Ahmad" : "Azlina Ab. Mutalib";
+                    }
+
+                    function logAndOpen(bid, acc, kampus, type, targetUrl) {
+                        const officer = getOfficerByCampus(kampus);
+                        fetch(API_URL, {
+                            method: "POST",
+                            body: JSON.stringify({ action: "LOG_DASHBOARD_ACTION", borrowerId: bid, accNo: acc, type: type, officer: officer, note: "Peringatan " + type + " dihantar melalui Dashboard" })
+                        }).catch(() => {});
+                        window.location.href = targetUrl;
+                    }
+
+                    function addCustomNote(bid, acc, kampus) {
+                        const defaultOfficer = getOfficerByCampus(kampus);
+                        const note = prompt("Masukkan catatan susulan (cth: Pelajar janji pulang esok / Telefon tidak dijawab):");
+                        if (!note) return;
+                        const officer = prompt("Nama Pegawai:", defaultOfficer) || defaultOfficer;
+                        fetch(API_URL, {
+                            method: "POST",
+                            body: JSON.stringify({ action: "LOG_DASHBOARD_ACTION", borrowerId: bid, accNo: acc, type: "Catatan", officer: officer, note: note })
+                        }).then(r => r.json()).then(res => {
+                            if (res.status === "SUCCESS") { alert("Catatan berjaya disimpan!"); loadData(); }
+                        });
+                    }
+
+                    function renderTables() {
+                        const fKampus = document.getElementById("filterKampus").value;
+                        const fStatus = document.getElementById("filterStatus").value;
+                        const q = document.getElementById("searchBox").value.toLowerCase();
+
+                        const filtered = ACTIVE_DATA.filter(item => {
+                            if (fKampus !== "ALL" && item.kampus.toUpperCase().indexOf(fKampus) === -1) return false;
+                            if (fStatus === "DONE" && !item.actionInfo) return false;
+                            if (fStatus === "WAIT" && item.actionInfo) return false;
+                            if (q && (item.name.toLowerCase().indexOf(q) === -1 && item.bid.toLowerCase().indexOf(q) === -1 && item.acc.toLowerCase().indexOf(q) === -1)) return false;
+                            return true;
+                        });
+
+                        const doneCount = filtered.filter(x => !!x.actionInfo).length;
+                        const waitCount = filtered.length - doneCount;
+                        document.getElementById("statsArea").innerHTML =
+                            '<div class="stat-card"><div class="lbl">Jumlah Rekod Paparan</div><div class="val">' + filtered.length + ' Item</div><div class="sub">Pinjaman tahun 2026+</div></div>' +
+                            '<div class="stat-card green"><div class="lbl">Sudah Dihubungi</div><div class="val">' + doneCount + ' Item</div><div class="sub">Direkodkan dalam ActionLog</div></div>' +
+                            '<div class="stat-card amber"><div class="lbl">Belum Ada Tindakan</div><div class="val">' + waitCount + ' Item</div><div class="sub">Perlu susulan segera</div></div>';
+
+                        let htmlA = "";
+                        filtered.forEach((item, idx) => {
+                            const roleBadge = item.isStudent ? "" : ' <span class="b-staf">Staf</span>';
+                            const dayBadge = item.days === 0 ? '<span class="badge b-today">Hari Ini (0)</span>' : '<span class="badge b-late">' + item.days + ' hari</span>';
+                            const statusHtml = item.actionInfo
+                                ? '<span class="badge b-done">&#10004; ' + item.actionInfo.type + '</span><br><small>Oleh: <strong>' + item.actionInfo.officer + '</strong><br>' + item.actionInfo.timestamp + '<br><em>' + item.actionInfo.note + '</em></small>'
+                                : '<span class="badge b-wait">&#9203; Belum Dihubungi</span>';
+
+                            const waBtn = item.waLink ? '<button class="aksi-btn btn-wa" onclick="logAndOpen(\\'' + item.bid + '\\',\\'' + item.acc + '\\',\\'' + item.kampus + '\\',\\'WhatsApp\\',\\'' + item.waLink + '\\')">WhatsApp</button>' : '';
+                            const mailTo = (item.email || item.altEmail) ? 'mailto:' + encodeURIComponent([item.email, item.altEmail].filter(Boolean).join(',')) + '?subject=' + encodeURIComponent('Peringatan Mesra : Pinjaman Buku Perpustakaan Tun Dr. Ismail (' + item.acc + ')') : '';
+                            const emBtn = mailTo ? '<button class="aksi-btn btn-em" onclick="logAndOpen(\\'' + item.bid + '\\',\\'' + item.acc + '\\',\\'' + item.kampus + '\\',\\'E-mel\\',\\'' + mailTo + '\\')">E-mel</button>' : '';
+                            const noteBtn = '<button class="aksi-btn btn-note" onclick="addCustomNote(\\'' + item.bid + '\\',\\'' + item.acc + '\\',\\'' + item.kampus + '\\')">+Nota</button>';
+
+                            htmlA += '<tr>' +
+                                '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+                                '<td><strong>' + item.name + '</strong>' + roleBadge + '<br><small>ID: ' + item.bid + ' | ' + item.kampus + '<br>E-mel: ' + item.email + (item.altEmail ? ' / ' + item.altEmail : '') + '<br>Tel: ' + (item.noHp || '-') + '</small></td>' +
+                                '<td>' + item.title + '<br><small>No. Perolehan: <strong>' + item.acc + '</strong></small></td>' +
+                                '<td style="text-align:center;">' + item.dueDate + '<br>' + dayBadge + '</td>' +
+                                '<td style="text-align:right;font-weight:bold;">RM ' + item.fine + '</td>' +
+                                '<td>' + statusHtml + '</td>' +
+                                '<td class="no-print" style="text-align:center;">' + waBtn + emBtn + noteBtn + '</td>' +
+                            '</tr>';
+                        });
+                        document.getElementById("tbodyActive").innerHTML = htmlA || '<tr><td colspan="7" style="text-align:center;padding:20px;">Tiada rekod sepadan.</td></tr>';
+
+                        const filteredLogs = LOG_DATA.filter(lg => {
+                            if (fKampus !== "ALL" && lg.kampus.toUpperCase().indexOf(fKampus) === -1) return false;
+                            if (q && (lg.name.toLowerCase().indexOf(q) === -1 && lg.bid.toLowerCase().indexOf(q) === -1 && lg.acc.toLowerCase().indexOf(q) === -1)) return false;
+                            return true;
+                        });
+                        let htmlL = "";
+                        filteredLogs.forEach((lg, idx) => {
+                            htmlL += '<tr>' +
+                                '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+                                '<td>' + lg.timestamp + '</td>' +
+                                '<td><strong>' + lg.officer + '</strong></td>' +
+                                '<td><span class="badge b-done">' + lg.type + '</span></td>' +
+                                '<td>' + lg.name + '<br><small>ID: ' + lg.bid + ' (' + lg.kampus + ')</small></td>' +
+                                '<td>' + lg.title + '<br><small>' + lg.acc + '</small></td>' +
+                                '<td>' + lg.note + '</td>' +
+                            '</tr>';
+                        });
+                        document.getElementById("tbodyLog").innerHTML = htmlL || '<tr><td colspan="7" style="text-align:center;padding:20px;">Belum ada rekod tindakan dicatat.</td></tr>';
+                    }
+
+                    function loadData() {
+                        fetch(API_URL + "?action=json")
+                            .then(r => r.json())
+                            .then(res => {
+                                ACTIVE_DATA = res.activeRecords || [];
+                                LOG_DATA = res.historyLogs || [];
+                                document.getElementById("syncLabel").innerHTML = "Kemaskini Data Terakhir: <strong>" + (res.lastSyncTime || "-") + "</strong> | Pautan Langsung Tindakan Pegawai";
+                                document.getElementById("loadingBox").style.display = "none";
+                                document.getElementById("panelActive").style.display = "block";
+                                renderTables();
+                            })
+                            .catch(err => {
+                                document.getElementById("loadingBox").innerHTML = "Ralat memuatkan data: " + err.message;
+                            });
+                    }
+                    loadData();
+                </script>
             </body>
             </html>
             `;
 
-            return { statusCode: 200, headers: { 'Content-Type': 'text/html' }, body: iframePage };
+            return { statusCode: 200, headers: { 'Content-Type': 'text/html' }, body: dashboardHtml };
         }
+
+        const trackingScript = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Redirecting...</title>
+            <script async src="https://www.googletagmanager.com/gtag/js?id=G-F2S40LE8QT"></script>
+            <script>
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', 'G-F2S40LE8QT');
+                gtag('event', 'page_view', {
+                    'page_path': '/${shortLinkId}',
+                    'page_title': 'Short Link Redirect',
+                    'link_destination': '${longUrl}'
+                });
+                
+                setTimeout(() => {
+                    window.location.href = '${longUrl}';
+                }, 100);
+            </script>
+        </head>
+        <body>
+            <p>Redirecting to destination...</p>
+        </body>
+        </html>
+        `;
+
+        return { statusCode: 200, headers: { 'Content-Type': 'text/html' }, body: trackingScript };
+    } else {
+        return { statusCode: 404, body: 'URL not found.' };
+    }
+};
 
         const trackingScript = `
         <!DOCTYPE html>
