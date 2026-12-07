@@ -467,37 +467,3 @@ exports.handler = async (event) => {
         return { statusCode: 404, body: 'URL not found.' };
     }
 };
-
-        const trackingScript = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Redirecting...</title>
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-F2S40LE8QT"></script>
-            <script>
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', 'G-F2S40LE8QT');
-                gtag('event', 'page_view', {
-                    'page_path': '/${shortLinkId}',
-                    'page_title': 'Short Link Redirect',
-                    'link_destination': '${longUrl}'
-                });
-                
-                setTimeout(() => {
-                    window.location.href = '${longUrl}';
-                }, 100);
-            </script>
-        </head>
-        <body>
-            <p>Redirecting to destination...</p>
-        </body>
-        </html>
-        `;
-
-        return { statusCode: 200, headers: { 'Content-Type': 'text/html' }, body: trackingScript };
-    } else {
-        return { statusCode: 404, body: 'URL not found.' };
-    }
-};
